@@ -71,7 +71,8 @@
           "guides/fine-tune",
           "guides/rl",
           "guides/batch",
-          "guides/deploy-hf-gguf"
+          "guides/deploy-hf-gguf",
+          "guides/deploy-hf-vllm"
         ]
       },
       {

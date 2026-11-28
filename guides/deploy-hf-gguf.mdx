@@ -3,7 +3,7 @@ title: Deploy a Hugging Face GGUF model
 description: Turn a GGUF repository on Hugging Face into a private, authenticated endpoint on a cloud GPU, from the dashboard at /deployments/new.
 ---
 
-Use this when you want an always-on chat endpoint for a GGUF model. Compute serves GGUF files with llama.cpp. Safetensors repositories use a different engine (vLLM) and are not covered here.
+Use this when you want an always-on chat endpoint for a GGUF model. Compute serves GGUF files with llama.cpp. Safetensors repositories use a different engine (vLLM); see [Deploy a Hugging Face safetensors model with vLLM](/guides/deploy-hf-vllm).
 
 This is not a `compute run`. A deployment is a model endpoint that stays up until you stop it, an idle limit stops it, or a spend limit stops it.
 

@@ -1,0 +1,122 @@
+---
+title: Deploy a Hugging Face safetensors model with vLLM
+description: Turn a safetensors repository on Hugging Face into a private, authenticated endpoint on a single cloud GPU, from the dashboard at /deployments/new.
+---
+
+Use this when you want an always-on endpoint for a model stored as safetensors. Compute serves these repositories with vLLM. GGUF repositories use llama.cpp instead; see [Deploy a Hugging Face GGUF model](/guides/deploy-hf-gguf).
+
+This is not a `compute run`. A deployment is a model endpoint that stays up until you stop it, an idle limit stops it, or a spend limit stops it.
+
+Need credit first? [Add credit](/cli/credits), then open [`/deployments/new`](https://compute.cx/deployments/new) in the dashboard.
+
+## Paste the model
+
+In the model field, enter either an `owner/model` repo id or a full `https://huggingface.co/...` URL. For example, `Qwen/Qwen2.5-7B-Instruct` (an example id; use the repository you want).
+
+The accepted URL forms, revision pinning and the 40-character commit resolution are the same as for GGUF. See [Paste the model](/guides/deploy-hf-gguf#paste-the-model). For a safetensors repository, a file you select must be a `.safetensors` file or a `.safetensors.index.json` index.
+
+## How Compute finds the weights
+
+Compute reads Hub metadata only and does not download the weights. It looks for safetensors files in the repository's top-level directory, or in the directory of the file or `tree` path you gave:
+
+- **One standalone file.** If there is exactly one `.safetensors` file that is not a numbered shard, such as `model.safetensors`, that file is the model.
+- **A sharded model with an index.** If there is exactly one `.safetensors.index.json` file, Compute reads its `weight_map` and uses every shard it lists. The index must list between 1 and 256 distinct shards, and each shard must exist in the repository and end in `.safetensors`. The index file may be up to 16 MiB. Other JSON metadata files are limited to 4 MiB each, and 24 MiB in total.
+
+Compute stops and asks you to choose when the choice is ambiguous:
+
+- More than one index, or more than one standalone `.safetensors` file.
+- A standalone file alongside an index that does not list it.
+- Numbered shards (`-00001-of-00003.safetensors`) without an index. If you select one shard and the repository has exactly one index, that index is used. A repository with numbered shards and no index is rejected with "A sharded safetensors artifact requires its weight index."
+
+If a repository has safetensors files, GGUF files in the same repository are not offered unless you select one. Repositories with only other weight formats (`.bin`, `.pt` and similar) are not picked automatically; Compute reports that no complete weight artifact was found.
+
+Each selected weight file is also checked on the Hub, and inspection fails if one is missing. The whole inspection must finish within 15 seconds, and a repository may list at most 10,000 files.
+
+## What can run on vLLM
+
+Compute offers vLLM only when all of these hold. If any one fails, the model is not eligible for vLLM and the dashboard offers only a custom runtime that you supply (**Add your runtime**).
+
+- The weights are safetensors.
+- The repository has no `adapter_config.json`. See [Adapters](#adapters-and-lora).
+- `config.json` has no `auto_map`, which Compute treats as the model needing remote code.
+- `config.json` has no `quantization_config` with a `quant_method`. A quantized checkpoint, such as one with `quant_method` `fp8`, is therefore custom-only. The planner applies the same rule again when it matches machines.
+- Compute can read an architecture, from `model_type` or the first entry of `architectures` in `config.json`.
+- The task is one of `text-generation`, `conversational`, `image-text-to-text`, an embedding task (`feature-extraction`, `sentence-similarity`, `embeddings`) or a reranking task (`text-ranking`, `reranking`, `rerank`).
+
+The task comes from the repository's `pipeline_tag` on the Hub, falling back to the model card's `pipeline_tag`. To override it, open **Task selection**, as described for GGUF in [Text only by default](/guides/deploy-hf-gguf#text-only-by-default). This guide covers chat and text generation.
+
+Remote code stays off: the generated settings have `trust_remote_code` set to false, and a machine is not offered if `trust_remote_code` is turned on for a model on the vLLM path.
+
+### Adapters and LoRA
+
+A repository with an `adapter_config.json` is treated as an adapter. Compute asks you to select the base repository: enter a **Base model URL** and a **Base model revision or commit**, which must match the `base_model_name_or_path` in the adapter config. Compute inspects the base model too and counts its weights with the adapter's.
+
+An adapter does not run on vLLM. Any model with a base-model dependency is limited to a custom runtime, so there is no automatic vLLM configuration for it.
+
+## Image input
+
+`image-text-to-text` is an accepted task for vLLM, unlike GGUF, where image input is not served. A multimodal safetensors repository tagged `image-text-to-text`, with a recognised architecture, can be deployed on vLLM. Compute cannot estimate memory for multimodal configs (those with `vision_config`, `audio_config` and similar keys), so the machine shows **Estimate unavailable** and startup is billed from allocation. See [Billing and credits](#billing-and-credits).
+
+## Choose a machine
+
+Machine quotes, the 600-second expiry and the memory-fit labels work as described in [Choose a machine](/guides/deploy-hf-gguf#choose-a-machine). A vLLM deployment uses one GPU. The settings allow a GPU count and tensor parallel size up to 8, and the tensor parallel size must equal the GPU count. However, the planner only offers machines for a GPU count of 1 and a tensor parallel size of 1. A larger value gets no machines, with the message that provider adapters provision one GPU per host. A model whose weights do not fit on one GPU cannot be deployed with vLLM here.
+
+A machine is also left out when the selected files exceed its disk after reserving 10 GiB, or when the loaded weights are larger than the GPU's memory. CPU offload is not enabled.
+
+### Defaults
+
+The default settings are:
+
+| Setting | Default |
+| --- | --- |
+| Context | 32,768 tokens, or the model's native context if smaller; 8,192 if the native context is unknown. |
+| Maximum output | Half the context, up to 8,192 tokens. |
+| Concurrent requests | 4. |
+| GPU memory allocation | 0.9 (editable from 0.1 to 0.98). |
+| Weight precision | `auto`. |
+| KV cache precision | `auto`. |
+| Prefix caching | On. |
+
+The context cannot be set above the model's native context for a machine to be offered, and the output limit must be smaller than the context. You can edit these under **Edit settings**. The weight precision, KV cache precision, GPU memory allocation and runtime version are under **Advanced settings**. Weight precision `int4` and `int8` are not offered on vLLM. Free-form extra engine arguments are rejected.
+
+When a model has a recognised architecture, Compute also sets tool-calling and reasoning defaults. Models with the `qwen2`, `qwen2_moe`, `qwen3` or `qwen3_moe` architecture get the `hermes` tool parser. The `qwen3` and `qwen3_moe` architectures also get the `qwen3` reasoning parser with thinking off by default. Other architectures start with tool calling off. You can change this under **Tool calling** and **Reasoning parser**; for tool calls, send `tools` and `tool_choice` in your request, and support depends on the model's chat template.
+
+The GPU memory allocation is the fraction of the GPU's memory that vLLM may use. It is also the budget Compute compares its estimate against, so lowering it makes the estimate stricter.
+
+### Step-down
+
+When Compute recommends a machine, it tries the default context first and steps it down (32,768, 16,384, 8,192, 4,096, 2,048, 1,024). At each context it tries concurrency 4, then 2, then 1. It stops at the first combination whose estimate fits, or whose fit cannot be estimated. If none fits, it falls back to the last combination it tried. Each context step is also capped by the model's native context. The suggested machine is the one with the best fit; among equal fits it prefers more context, then more concurrency, then the lower rate.
+
+The runtime version in the settings must match a version Compute offers on the machine. Leave it at the value the dashboard fills in unless you have a reason to change it.
+
+### Sizing rule of thumb
+
+The estimate has the same form as for GGUF, and the same workspace, loading reserve and host RAM check. See [Sizing rule of thumb](/guides/deploy-hf-gguf#sizing-rule-of-thumb). The differences for safetensors are these:
+
+```text
+weights + KV cache + workspace + loading reserve
+```
+
+- Weights: the sum of the shard sizes (or the single file), plus the base model's weights if there is a dependency. With weight precision `auto`, this is the file size. If you pick `bf16`, `fp16` or `fp32`, Compute scales the size by the ratio of that precision to the repository's declared dtype (`float32`, `float16` or `bfloat16`).
+- KV cache: `2 x layers x KV heads x head dim x context x concurrent requests x bytes per value`. With KV cache precision `auto`, the bytes per value is 2 (4 if weight precision is `fp32`). `fp8` is 1.
+- Budget: the total is compared with the GPU's memory multiplied by the GPU memory allocation (0.9 by default).
+
+The estimate is **Estimate unavailable** when the weight sizes are unknown, the repository's dtype is not `float32`, `float16` or `bfloat16`, or the attention layout is unknown. The attention layout is only read for these architectures, and only without sliding-window or per-layer attention settings and without multimodal config: `llama`, `mistral`, `mixtral`, `qwen2`, `qwen2_moe`, `qwen3`, `phi3`, `gemma` and `gemma2` (and their `...ForCausalLM` class names). Everything else deploys, but you pick the machine yourself and startup is billed from allocation.
+
+For a mixture-of-experts model, all experts count toward the weights, because all of them are loaded. If the selected weights are over 100 GiB, the page warns you to check disk capacity.
+
+## Gated and private models
+
+Handled the same way as for GGUF. See [Gated and private models](/guides/deploy-hf-gguf#gated-and-private-models).
+
+## Billing and credits
+
+Billing, the credit check and the spend, idle and startup limits are the same as for GGUF. See [Billing and credits](/guides/deploy-hf-gguf#billing-and-credits). Billing starts when the endpoint is ready only if the machine's runtime is certified for the model's architecture and task, the memory fit is an estimated fit, and your context and concurrency are within what that runtime supports. Otherwise startup is billed from allocation, and you must accept the startup cost and risk.
+
+## Call the endpoint
+
+Calling the endpoint, the endpoint key and the request shape are the same as for GGUF. See [Call the endpoint](/guides/deploy-hf-gguf#call-the-endpoint). Use the exact URL and request from your deployment's detail page.
+
+## Stop the deployment
+
+Stopping, and the automatic stops on idle timeout, spend cap or low balance, are the same as for GGUF. See [Stop the deployment](/guides/deploy-hf-gguf#stop-the-deployment).
