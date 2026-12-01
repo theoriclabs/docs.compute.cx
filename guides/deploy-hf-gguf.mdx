@@ -46,6 +46,16 @@ Compute's llama.cpp deployment does not load a vision projector. If a GGUF repo 
 
 To override the detected task, open **Task selection** and pick a task. Choosing `image-text-to-text` explicitly keeps that task, but the warning stays: GGUF image input needs a vision projector, which is not loaded. For text-only use of a multimodal model, choose `text-generation`.
 
+## Deploy from the CLI
+
+`compute deploy` works for GGUF repositories too. When a repository has more than one GGUF file, pass the one you want with `--file`:
+
+```bash
+compute deploy <owner>/<model> --file <file>.gguf
+```
+
+Without `--file`, the CLI stops and reports that a selection is required. The other commands and flags are listed in [Deploy from the CLI](/guides/deploy-hf-vllm#deploy-from-the-cli).
+
 ## Gated and private models
 
 If Hugging Face refuses access (401 or 403), the page shows **This model needs access**. For a gated model, request access from the publisher first. Then:
