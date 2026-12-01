@@ -105,6 +105,24 @@ The estimate is **Estimate unavailable** when the weight sizes are unknown, the 
 
 For a mixture-of-experts model, all experts count toward the weights, because all of them are loaded. If the selected weights are over 100 GiB, the page warns you to check disk capacity.
 
+## Deploy from the CLI
+
+The `compute` CLI runs the same inspection and plan steps and picks the recommended machine:
+
+```bash
+compute deploy Qwen/Qwen2.5-7B-Instruct
+```
+
+It prints the deployment id, machine and price. Then:
+
+```bash
+compute deployments status <id>
+compute deployments reveal-token <id>
+compute deployments stop <id>
+```
+
+Useful flags: `--revision` to pin a branch, tag or commit; `--file` to pick a weight file or index; `--hf-secret` for a saved Hugging Face token; `--provider`, `--sku` and `--cloud-type` to choose among the quoted plans; `--max-spend-cents`, `--idle-timeout-minutes` and `--startup-timeout-minutes` to set limits. If the chosen plan bills from allocation, the CLI stops and shows the plan; rerun with `--accept-startup-risk` after you review it.
+
 ## Gated and private models
 
 Handled the same way as for GGUF. See [Gated and private models](/guides/deploy-hf-gguf#gated-and-private-models).
