@@ -3,7 +3,7 @@ title: First run
 description: Dry-run a tiny MLP, then execute it on reserved H100-SXM or a cheaper Vast.ai card.
 ---
 
-Public self-service leads with reserved **H100-SXM**. `--gpu H100` maps to that SKU. Cheaper interruptible cards: `--provider vastai --gpu RTX-4090` (same file, CUDA image). Live names: [GPU list](/cli/gpus).
+This example uses a RunPod H100. To use a DigitalOcean H100, replace `runpod/H100-SXM` with `digitalocean/H100-SXM` in both commands below. For an interruptible card, use `--provider vastai --gpu RTX-4090` (same file, CUDA image). Live names: [GPU list](/cli/gpus).
 
 ## 1. Add credit
 
@@ -68,7 +68,7 @@ def train(steps: int = 40, hidden: int = 32, seed: int = 0) -> dict:
 ## 3. See what would ship
 
 ```bash
-compute run simple_mlp.py::train --gpu H100-SXM --dry-run
+compute run simple_mlp.py::train --gpu runpod/H100-SXM --dry-run
 ```
 
 The dry run prints the file set and manifest. Nothing is uploaded. No machine is created.
@@ -76,17 +76,17 @@ The dry run prints the file set and manifest. Nothing is uploaded. No machine is
 ## 4. Run it
 
 ```bash
-compute run simple_mlp.py::train --gpu H100-SXM --wait --yes --args '{"steps": 40, "seed": 20260814}'
+compute run simple_mlp.py::train --gpu runpod/H100-SXM --wait --args '{"steps": 40, "seed": 20260814}'
 ```
 
 - `--wait` streams status (and logs when present) until a terminal state.
 - Without `--wait`, the CLI exits after create; use `compute logs <run_id> -f` later.
-- `--yes` skips the interactive price confirmation.
+- Review the quote before confirming. Adding `--yes` skips this prompt.
 
 The same file on a cheaper interruptible card:
 
 ```bash
-compute run simple_mlp.py::train --provider vastai --gpu RTX-4090 --wait --yes
+compute run simple_mlp.py::train --provider vastai --gpu RTX-4090 --wait
 ```
 
 The host can reclaim interruptible capacity. Compute then ends the run and confirms teardown.

@@ -10,7 +10,7 @@ compute run <file.py>::<function> --gpu <sku|policy> [options]
 Example ([source](/get-started/first-run)):
 
 ```bash
-compute run simple_mlp.py::train --gpu H100-SXM --wait --yes
+compute run simple_mlp.py::train --gpu runpod/H100-SXM --wait --yes
 ```
 
 Pass a GPU SKU to pin the machine, or pass `auto`, `fastest`, or `cheapest` to route the workload. `--yes` skips the interactive spend confirmation.
@@ -85,7 +85,7 @@ Use `--provider` for a policy rather than writing `vastai/cheapest`. You do not 
 
 ```bash
 # prints run_id and exits
-compute run simple_mlp.py::train --gpu H100-SXM --yes
+compute run simple_mlp.py::train --gpu runpod/H100-SXM --yes
 
 # later
 compute runs status <run_id>

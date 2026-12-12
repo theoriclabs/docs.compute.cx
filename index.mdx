@@ -13,12 +13,12 @@ Cold runs terminate their machine when finished. To reuse a GPU for sequential j
 curl -fsSL https://compute.cx/install.sh | sh
 compute setup
 compute credits add 10
-compute run simple_mlp.py::train --gpu H100-SXM --wait --yes
+compute run simple_mlp.py::train --gpu runpod/H100-SXM --wait
 ```
 
-Save `simple_mlp.py` first, or copy it from [First run](/get-started/first-run). `--yes` skips the interactive spend confirmation; the run still burns prepaid credit. Use `--dry-run` in place of `--wait --yes` to print the upload plan without creating a machine.
+Download [simple_mlp.py](https://compute.cx/simple_mlp.py) before running the last command. Review the quote before confirming. Add `--dry-run` to inspect the upload plan without creating a machine.
 
-`--gpu H100` is an alias for reserved **H100-SXM** (RunPod Secure). Cheaper interruptible cards: `--provider vastai --gpu RTX-4090`. Live names: [`compute gpu list`](/cli/gpus).
+To switch from RunPod to DigitalOcean, change `--gpu runpod/H100-SXM` to `--gpu digitalocean/H100-SXM`. The same file works on both. Check [GPU availability and rates](/cli/gpus) before launching.
 
 <Card title="Use with an agent" href="/get-started/agent-skill" icon="robot" horizontal>
   Point Cursor, Claude Code, or Codex at [https://compute.cx/SKILL.md](https://compute.cx/SKILL.md), or add the [MCP server](/get-started/mcp). `--dry-run` creates no machine; a real run spends prepaid credit.
