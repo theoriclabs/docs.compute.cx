@@ -3,7 +3,9 @@ title: First run
 description: Dry-run a tiny MLP, then execute it on reserved H100-SXM or a cheaper Vast.ai card.
 ---
 
-This example uses a RunPod H100. To use a DigitalOcean H100, replace `runpod/H100-SXM` with `digitalocean/H100-SXM` in both commands below. For an interruptible card, use `--provider vastai --gpu RTX-4090` (same file, CUDA image). Live names: [GPU list](/cli/gpus).
+[Choose a GPU on the homepage](https://compute.cx/#how-it-works) to preview the command for this example without signing up. The picker shows NVIDIA GPUs that work with the sample’s CUDA image. Check [current availability and rates](/cli/gpus) before launching.
+
+The commands below use a RunPod H100. To switch providers, replace `runpod/H100-SXM` in both commands with `digitalocean/H100-SXM` for a DigitalOcean H100 or `vastai/RTX-4090` for an interruptible RTX 4090. The Python file stays the same.
 
 ## 1. Add credit
 
@@ -86,7 +88,7 @@ compute run simple_mlp.py::train --gpu runpod/H100-SXM --wait --args '{"steps": 
 The same file on a cheaper interruptible card:
 
 ```bash
-compute run simple_mlp.py::train --provider vastai --gpu RTX-4090 --wait
+compute run simple_mlp.py::train --gpu vastai/RTX-4090 --wait
 ```
 
 The host can reclaim interruptible capacity. Compute then ends the run and confirms teardown.
