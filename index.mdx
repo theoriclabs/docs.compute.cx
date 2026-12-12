@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: One CLI. A fresh GPU machine per run. Prepaid credit, billed while the machine exists.
+description: Compare cloud GPUs, launch jobs, and collect results with one CLI.
 ---
 
-Compute runs a Python function on a newly provisioned cloud GPU, streams output to your terminal, returns JSON, and confirms the machine is gone.
+Use the same Compute account and commands across RunPod, Hot Aisle, Vast.ai, and DigitalOcean. Compare available GPUs and rates with [`compute gpu list`](/cli/gpus). Choose a provider at launch or let [automatic routing](/cli/run#automatic-routing) pick a compatible GPU.
 
 Cold runs terminate their machine when finished. To reuse a GPU for sequential jobs, explicitly create a [held machine](/cli/machines); it bills while up, including idle minutes. [compute exec](/cli/exec) runs shell commands and retrieves changed project files without a machine login.
 
@@ -20,44 +20,15 @@ Save `simple_mlp.py` first, or copy it from [First run](/get-started/first-run).
 
 `--gpu H100` is an alias for reserved **H100-SXM** (RunPod Secure). Cheaper interruptible cards: `--provider vastai --gpu RTX-4090`. Live names: [`compute gpu list`](/cli/gpus).
 
-The three-command funnel (install → setup → run) also lives on [compute.cx/quickstart](https://compute.cx/quickstart). This site is the manual.
-
 <Card title="Use with an agent" href="/get-started/agent-skill" icon="robot" horizontal>
   Point Cursor, Claude Code, or Codex at [https://compute.cx/SKILL.md](https://compute.cx/SKILL.md), or add the [MCP server](/get-started/mcp). `--dry-run` creates no machine; a real run spends prepaid credit.
 </Card>
 
-## What is live
-
-| Surface | Status |
-|---|---|
-| Install (`curl\|sh`) | Live |
-| Sign-in + `compute setup` | Live |
-| Prepaid credits | Live — $10 minimum |
-| RunPod Secure **H100-SXM** | Reserved public lead |
-| Hot Aisle **MI300X** | Available, stock can be tight |
-| Vast.ai spot | RTX 3090 / 4090 / 5090, L4, A100, H100 — host can reclaim. Public list: [compute.cx/gpus](https://compute.cx/gpus) |
-| Tinker-compatible training API | Private alpha — CLI shipped; public session quotes remain closed until provider canaries pass |
-| Cancel + teardown | Live |
-| Dashboard | Observe keys, credits, runs — **not** the launcher |
-
-Compute is in early access. There is no per-account run or machine cap. Prepaid credit, holds and spend limits can refuse new work; provider capacity is not guaranteed. Different accounts are not serialized by a Compute-wide machine slot.
-
-<Card title="Tinker-compatible training API" href="/tinker" icon="flask" horizontal>
-  Fine-tune Qwen3-4B with the official Tinker SDK on a dedicated H100 or MI300X. The private-alpha guide covers the one-command lifecycle, safety caps, and checkpoint harvest.
+<Card title="Find results and download files" href="/get-started/results" icon="folder" horizontal>
+  Read logs, retrieve saved checkpoints, and check your final receipt.
 </Card>
 
-## What this manual does not cover
-
-These exist in design or in the binary and are **not** documented as customer-ready here:
-
-- `pip install compute` (v0.2)
-- Detached SDK handles that you wait on later
-- Persistent disks
-- Checkpoint resume
-- Community (RunPod) SKUs beyond the reserved Secure H100
-- Multi-GPU shapes
-
-Rates and the platform fee are on [Pricing](https://compute.cx/pricing). Use `compute gpu list` for the locked list rate on a SKU. Do not hard-code a fee percentage from this page.
+See the [changelog](https://compute.cx/changelog) for releases and [billing](/billing) for charges and credit holds.
 
 ## Next
 
@@ -75,11 +46,11 @@ Rates and the platform fee are on [Pricing](https://compute.cx/pricing). Use `co
 
 ## Workload guides
 
-These match the three cards on [compute.cx](https://compute.cx/#guides). Each page has the file the command expects.
+Each guide includes the Python source and a command to run it.
 
 <CardGroup cols={3}>
   <Card title="Fine-tune a model" href="/guides/fine-tune" icon="sliders">
-    Run LoRA inside a Compute function, or use the managed Tinker API.
+    Train a LoRA adapter inside a Compute function.
   </Card>
   <Card title="Reinforcement learning" href="/guides/rl" icon="brain">
     `rl.py::train` on MI300X.

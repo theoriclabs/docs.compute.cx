@@ -1,6 +1,6 @@
 ---
 title: Reinforcement learning
-description: LoRA GRPO on a fresh MI300X. The homepage command is rl.py::train.
+description: LoRA GRPO on a fresh MI300X.
 ---
 
 Use this when you can score an answer more easily than you can write the ideal one. The run loads a small instruct model, samples groups of completions, and steps a LoRA adapter with TRL's `accuracy_reward` on DeepMath. You get JSON metrics back. The machine is gone when the function returns.
@@ -119,7 +119,7 @@ compute run rl.py::train --gpu MI300X --dry-run
 compute run rl.py::train --gpu MI300X --wait --yes
 ```
 
-The homepage command is the same entrypoint without `--wait --yes`. Without `--wait`, the CLI prints a run id and exits; `compute logs <run_id> -f` follows it from another terminal.
+Without `--wait`, the CLI prints a run id and exits; `compute logs <run_id> -f` follows it from another terminal.
 
 Defaults are one step, 16 prompts, 4 generations each. To do more work:
 
@@ -133,7 +133,7 @@ compute run rl.py::train --gpu MI300X --wait --yes \
 
 ## What you get back
 
-JSON with `reward_mean`, `train_loss`, and the device name. There is no checkpoint-resume API and no artifact download in v0.1.
+JSON with `reward_mean`, `train_loss`, and the device name. To keep training files, [publish a checkpoint](/get-started/results) before returning.
 
 If create is refused, send the request id to [Support](/support).
 

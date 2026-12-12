@@ -22,7 +22,7 @@ Use [held machines](/cli/machines) to reuse a GPU, or [exec](/cli/exec) to run a
 
 - One GPU SKU from `compute gpu list`.
 - One process: your function.
-- Logs and a JSON return value.
+- Logs, a JSON return value, and any [files your code publishes](/get-started/results).
 - A receipt after terminate.
 
 ## What you do not get
@@ -34,6 +34,6 @@ Use [held machines](/cli/machines) to reuse a GPU, or [exec](/cli/exec) to run a
 
 ## Admission
 
-New creates can be refused when the account lacks enough available prepaid credit, reaches a spend limit, or no provider has capacity. Credit already held by other machines reduces what is available for new work. Accounts may keep several machines, model deployments and Tinker sessions live at once. Compute does not have a service-wide one-machine limit: different accounts are not serialized by a single Compute-wide machine slot. Provider capacity is not guaranteed.
+New creates can be refused when the account lacks enough available prepaid credit, reaches a spend limit, or no provider has capacity. Credit already held by other machines reduces what is available for new work. Accounts may keep several machines and model deployments live at once. Compute does not have a service-wide one-machine limit: different accounts are not serialized by a single Compute-wide machine slot. Provider capacity is not guaranteed.
 
 If a run is refused, send the request id from the error to [Support](/support).

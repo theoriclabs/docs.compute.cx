@@ -1,6 +1,6 @@
 ---
 title: GPU list
-description: Locked public SKUs and list rates. Reserved H100, AMD MI300X, and Vast.ai interruptible cards.
+description: Compare GPUs and rates across providers, then select a GPU for your job.
 ---
 
 ```bash
@@ -10,11 +10,14 @@ compute gpu list --json
 
 That output is the source of truth for names and **list ¢/hr**. Marketing pages can lag.
 
-## v0.1 SKUs
+## GPU examples
 
 | Name | Also accepted | Provider | Role |
 |---|---|---|---|
 | `H100-SXM` | `H100`, `H100-80GB` | RunPod Secure | Reserved public lead |
+| `digitalocean/H100-SXM` | — | DigitalOcean | On demand |
+| `digitalocean/H200-SXM` | — | DigitalOcean | On demand |
+| `digitalocean/B300-SPOT` | — | DigitalOcean | Spot |
 | `MI300X` | — | Hot Aisle | AMD; stock can be tight |
 | `RTX-3090` | `3090`, `RTX3090` | Vast.ai interruptible | Lowest locked rate, 24 GB |
 | `RTX-4090` | `4090`, `RTX4090` | Vast.ai interruptible | Common 24 GB training card |
@@ -25,7 +28,7 @@ That output is the source of truth for names and **list ¢/hr**. Marketing pages
 | `A100-80GB` | `A100-80` | Vast.ai interruptible | 80 GB datacenter |
 | `H100-SXM` | — | Vast.ai interruptible | Same name as RunPod; qualify it |
 
-`H100-SXM` exists on both RunPod and Vast.ai. A bare `--gpu H100-SXM` is ambiguous — use `--provider runpod` or `--provider vastai`, or write `vastai/H100-SXM`.
+`H100-SXM` is available through RunPod, Vast.ai, and DigitalOcean. A bare `--gpu H100-SXM` is ambiguous — use `--provider runpod` or `--provider vastai`, or write `vastai/H100-SXM`.
 
 Vast.ai SKUs are **interruptible**. The host can reclaim the machine. Compute then ends the run and confirms teardown so you are not left paying for a paused box.
 
@@ -54,9 +57,9 @@ compute run simple_mlp.py::train --gpu cheapest
 
 ## Images
 
-- NVIDIA (RunPod and Vast.ai): `compute.Image.cuda_pytorch()`
+- NVIDIA (RunPod, DigitalOcean, and Vast.ai): `compute.Image.cuda_pytorch()`
 - AMD: `compute.Image.rocm_pytorch()`
 
-Use the image that matches the SKU. Mixing CUDA images onto MI300X (or the reverse) is a failed run, not a silent fallback.
+Use the image that matches the SKU. Compute checks image compatibility before reserving credit.
 
 Rates: [Pricing](https://compute.cx/pricing). Caps: [Limits](/limits).

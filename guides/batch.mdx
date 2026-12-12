@@ -1,6 +1,6 @@
 ---
 title: Batch inference
-description: Run one model over a prompt list on a fresh MI300X. The homepage command is batch_infer.py::generate.
+description: Run one model over a prompt list on a fresh MI300X.
 ---
 
 Use this for evals, embeddings-style dumps, synthetic data, or overnight labeling: one cold machine, one model load, many prompts, JSON back. This is not an always-on endpoint. When `generate` returns, Compute terminates the VM.
@@ -125,7 +125,7 @@ compute run batch_infer.py::generate --gpu MI300X --dry-run
 compute run batch_infer.py::generate --gpu MI300X --wait --yes
 ```
 
-The homepage command is the same entrypoint without `--wait --yes`. Pass your own list:
+Pass your own list:
 
 ```bash
 compute run batch_infer.py::generate --gpu MI300X --wait --yes \

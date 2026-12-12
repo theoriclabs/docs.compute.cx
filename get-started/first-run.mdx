@@ -98,8 +98,10 @@ compute runs receipt <run_id>
 compute machines
 ```
 
-`compute machines` should be empty after teardown. That is the product: one run, one machine, then gone.
+Open [Runs](https://compute.cx/runs) and select the run ID. Compare the returned `loss` and `steps` with the JSON in your terminal. This example returns metrics only. See [Results and files](/get-started/results) to save files too.
+
+After teardown, this run’s machine disappears from `compute machines`. Other machines can still appear.
 
 ## If create is refused
 
-A new run can be refused by the account's active-run or spend limits, or by provider availability, even with a positive balance. Keep the request id from the error body and file a durable report with `compute report "Run create was refused" --details "request id: …"`. [Support](/support) explains what to include and how to follow the reply.
+A new run can be refused by the account's available credit or spend limits, or by provider availability, even with a positive balance. Keep the request id from the error body and file a durable report with `compute report "Run create was refused" --details "request id: …"`. [Support](/support) explains what to include and how to follow the reply.

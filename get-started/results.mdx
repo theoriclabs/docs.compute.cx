@@ -1,0 +1,48 @@
+---
+title: Results and files
+description: Inspect logs, save a checkpoint, download a specific version, and check the final receipt.
+---
+
+Open [Runs](https://compute.cx/runs) and select a run. Filter by status across runs or search the current page by run ID, GPU, or provider.
+
+The **result** is the JSON your function returns. **Output files** are files your code publishes, such as a model checkpoint. A successful run can return a result without producing any files. The [first run](/get-started/first-run) example returns its loss and step count as JSON.
+
+## Save a checkpoint
+
+Files stored only in a temporary directory disappear when the machine is released. To keep a checkpoint, publish it after the write finishes. For example, add this inside the first run’s training function just before `return`, after the training loop.
+
+```python
+import compute
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as folder:
+    torch.save(model.state_dict(), Path(folder) / "weights.pt")
+    ref = compute.checkpoint.commit(
+        folder,
+        name="mlp-weights",
+        compatibility_key=f"mlp-16-{hidden}-2",
+    )
+```
+
+This saves the model weights. For training that needs optimizer state or a step counter, include those in the checkpoint too. Publish only files you intend to keep.
+
+## Retrieve a version
+
+The file list refreshes when the run saves a checkpoint. Under **Output files**, choose a version if there are several. Download individual files or select **Preview** for supported images and MP4 recordings. If a private link expires, refresh the file list.
+
+To retrieve the whole version from the terminal, replace `RUN_ID` with the ID from Runs. Use the values in the `ARTIFACT` and `VER` columns for the second command.
+
+```bash
+compute artifacts list RUN_ID
+compute artifacts get RUN_ID ARTIFACT_ID VERSION --out ./outputs
+```
+
+## Check logs and charges
+
+```bash
+compute logs RUN_ID -f
+compute runs receipt RUN_ID
+```
+
+A run can finish while the final receipt is still pending. If the dashboard offers **Check again**, select it to refresh the receipt without submitting another job. See [Billing](/billing) for how held machines and cold runs are charged.

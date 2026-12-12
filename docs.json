@@ -38,7 +38,8 @@
         "items": [
           { "label": "Compute", "href": "https://compute.cx" },
           { "label": "Quickstart", "href": "https://compute.cx/quickstart" },
-          { "label": "Pricing", "href": "https://compute.cx/pricing" }
+          { "label": "Pricing", "href": "https://compute.cx/pricing" },
+          { "label": "Changelog", "href": "https://compute.cx/changelog" }
         ]
       }
     ]
@@ -55,6 +56,7 @@
           "get-started/install",
           "get-started/sign-in",
           "get-started/first-run",
+          "get-started/results",
           "get-started/agent-skill",
           "get-started/mcp"
         ]
@@ -90,13 +92,15 @@
       {
         "group": "Reference",
         "pages": ["sdk", "billing", "limits", "support"]
-      },
-      {
-        "group": "Tinker training",
-        "pages": ["tinker/index", "tinker/cli", "tinker/api"]
       }
     ]
   },
+  "redirects": [
+    { "source": "/tinker", "destination": "/guides/fine-tune" },
+    { "source": "/tinker/index", "destination": "/guides/fine-tune" },
+    { "source": "/tinker/cli", "destination": "/guides/fine-tune" },
+    { "source": "/tinker/api", "destination": "/guides/fine-tune" }
+  ],
   "seo": {
     "metatags": {
       "canonical": "https://docs.compute.cx"
